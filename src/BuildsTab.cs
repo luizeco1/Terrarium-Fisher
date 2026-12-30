@@ -13,6 +13,10 @@ public class BuildsTab
     readonly Hub hub; readonly Builds builds; readonly BossStage scene = new BossStage(); readonly Leaf leaf; readonly StackPanel list; readonly List<Button> rows = new List<Button>(); readonly List<CheckBox> ticks = new List<CheckBox>();
     Belongings now; HashSet<int> seen = new HashSet<int>(); int role = -1, shown = -1, played = -1, barStep = -1, barRole = -1; string looked = "", who = "", world = "";
 
+    public Builds Builds { get { return builds; } }
+    public event Action<Belongings, int, string, List<Goal>, bool> Followed = delegate { };
+    void Tell(bool quiet) { int at = At; Followed(now, at, Role, now == null ? null : builds.Goals(builds.Steps[at], Role, now, seen), quiet); }
+
     public BuildsTab(Hub hub)
     {
         this.hub = hub; builds = new Builds(hub.Wiki, hub.Guide); hub.Get<Border>("BuildHost").Child = scene; scene.Arrived += (earth, color) => hub.Dress("BuildsPage", "BuildGround", earth, color);
@@ -38,12 +42,13 @@ public class BuildsTab
     // The game was read again. null: no world is open; what was known stays on the page.
     public void Look(Belongings b)
     {
-        if (b == null) { looked = ""; if (now != null) { now = null; if (Open) Draw(false); } return; }
+        if (b == null) { looked = ""; if (now != null) { now = null; Tell(true); if (Open) Draw(false); } return; }
         string s = b.Character + "\n" + b.World + "\n" + b.Life + b.Hardmode + b.Crimson + string.Join(",", b.Beaten.OrderBy(x => x)) + string.Join(",", b.Items.OrderBy(p => p.Key).Select(p => p.Key + ":" + p.Value));
         if (s == looked) return; looked = s; now = b;
         if (who != b.Character || world != b.World) { who = b.Character; world = b.World; shown = -1; Remember(); }
         seen.UnionWith(b.Items.Keys.Where(hub.Wiki.Items.ContainsKey).Select(i => hub.Wiki.Items[i]).Where(i => Builds.Keeps(i) && (i.Weapon || i.Tool || i.Armor || i.Is("acc") || i.Get("tile") > 0 || i.Kind == "Item")).Select(i => i.Id));
         int before = Reached; Keep(); if (At != before) shown = -1;
+        Tell(false);
         if (Open) Draw(false);
     }
 
@@ -60,10 +65,10 @@ public class BuildsTab
         }
     }
 
-    public void Follow(int c) { if (c == role) return; role = c; hub.Stats.Other["build"] = Guide.Classes[c]; hub.Save(); shown = -1; Draw(true); }
+    public void Follow(int c) { if (c == role) return; role = c; hub.Stats.Other["build"] = Guide.Classes[c]; hub.Save(); shown = -1; Tell(true); Draw(true); }
     public void Show(int step) { shown = step; Draw(true); }
 
-    ImageSource Face(Step s) { return s.Bosses.Count == 0 ? hub.Pictures.Item(hub.Wiki.Find("Work Bench").Id) : hub.Look(s.Bosses[0]) ?? (s.Bosses[0].Summon == null ? null : hub.Pictures.Item(s.Bosses[0].Summon.Id)); }
+    public ImageSource Face(Step s) { return s.Bosses.Count == 0 ? hub.Pictures.Item(hub.Wiki.Find("Work Bench").Id) : hub.Look(s.Bosses[0]) ?? (s.Bosses[0].Summon == null ? null : hub.Pictures.Item(s.Bosses[0].Summon.Id)); }
 
     // Every step in order: done ones faded, the current one in gold.
     UIElement Trail(int at)
@@ -99,7 +104,7 @@ public class BuildsTab
         foreach (IGrouping<string, Goal> g in goals.GroupBy(x => x.Group)) { leaf.Head(g.Key); if (g.Key == "Potions") leaf.Add(Leaf.Wrap(g.Select(x => (UIElement)hub.Chip(x.Have ?? x.Aim, null, State(x))))); else foreach (Goal x in g) leaf.Add(Row(x)); }
         leaf.Points("Good to know", s.Tips);
 
-        if (shown == at && at < builds.Steps.Count - 1) { Button on = hub.Quiet("Move on to " + builds.Steps[at + 1].Name, delegate { hub.Stats.Other[AtKey] = (at + 1).ToString(); hub.Save(); shown = -1; Draw(true); }); on.HorizontalAlignment = HorizontalAlignment.Left; on.Margin = new Thickness(0, 24, 0, 0); leaf.Add(on); }
+        if (shown == at && at < builds.Steps.Count - 1) { Button on = hub.Quiet("Move on to " + builds.Steps[at + 1].Name, delegate { hub.Stats.Other[AtKey] = (at + 1).ToString(); hub.Save(); shown = -1; Tell(true); Draw(true); }); on.HorizontalAlignment = HorizontalAlignment.Left; on.Margin = new Thickness(0, 24, 0, 0); leaf.Add(on); }
         if (!moved) return; hub.Get<ScrollViewer>("BuildScroll").ScrollToTop(); Hub.Arrive(leaf.Body, 0, 10); Hub.Arrive(hub.Get<StackPanel>("BuildWords"), -12, 0);
     }
 
@@ -123,7 +128,7 @@ public class BuildsTab
         bool there = now != null && now.Of(i) > 0, hand = !there && Builds.Keeps(i); int n = ticks.Count;
         CheckBox c = new CheckBox { Style = (Style)hub.Window.FindResource("Tick"), IsChecked = g.Done, IsEnabled = hand, Margin = new Thickness(-6, 0, 8, 6), VerticalAlignment = VerticalAlignment.Center };
         c.ToolTip = there ? "The app sees it on you" : !hand ? "This ticks itself while you carry it" : g.Done ? "Untick it if you don't have it anymore" : "Tick it if you have it in a chest";
-        AutomationProperties.SetName(c, i.Name + ", " + State(g)); c.Click += delegate { if (g.Done) seen.Remove(i.Id); else seen.Add(i.Id); Keep(); hub.Save(); Draw(false); if (n < ticks.Count) ticks[n].Focus(); };
+        AutomationProperties.SetName(c, i.Name + ", " + State(g)); c.Click += delegate { if (g.Done) seen.Remove(i.Id); else seen.Add(i.Id); Keep(); hub.Save(); Tell(true); Draw(false); if (n < ticks.Count) ticks[n].Focus(); };
         ticks.Add(c); return c;
     }
 

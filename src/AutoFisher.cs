@@ -484,6 +484,23 @@ public class GameMemory : IDisposable
         return n == 0 ? "" : Encoding.Unicode.GetString(Bytes(s + 8, 2 * n));
     }
 
+    public List<Drop> ReadDrops()
+    {
+        const string W = "Terraria.WorldItem";
+        uint me = Me(), items = StaticRef("item"); int n = I32(items + 4); if (n < 0 || n > 2000) throw new IOException("bad item list");
+        uint at = (uint)Off(W, "position"), mine = (uint)Off(Y, "position"); float x = Single(me + ObjectData + mine), y = Single(me + ObjectData + mine + 4);
+        byte[] refs = Bytes(items + ArrayData, 4 * n); List<Drop> all = new List<Drop>();
+        for (int i = 0; i < n; i++)
+        {
+            uint o = BitConverter.ToUInt32(refs, 4 * i); if (o == 0) continue;
+            uint item = Ref(o, W, "<inner>k__BackingField"); if (item == 0) continue;
+            int id = Int(item, I, "type"); if (id <= 0 || Int(item, I, "stack") <= 0) continue;
+            all.Add(new Drop { Slot = i, Id = id, Dx = (Single(o + ObjectData + at) - x) / 16, Dy = (Single(o + ObjectData + at + 4) - y) / 16 });
+        }
+        return all;
+    }
+    float Single(uint addr) { return BitConverter.ToSingle(BitConverter.GetBytes(U32(addr)), 0); }
+
     public int SelectedSlot { get { return Selected(Me()); } }
     public bool UsingItem { get { return Int(Me(), Y, "itemAnimation") > 0; } }
 
@@ -763,6 +780,9 @@ public class Engine
 
     public event Action<Belongings> Looked = delegate { }; // for the Builds tab, null when not in a world
 
+    public event Action<List<Drop>> Dropped = delegate { };
+    public event Action<bool, string> Switched = delegate { };
+
     // The installed game: running, where it was last time, or in one of Steam's folders.
     public static string FindGame(string known)
     {
@@ -871,14 +891,14 @@ public class Engine
         Stopwatch clock = Stopwatch.StartNew();
         Fisher fisher = null; Point aim = new Point(); long lastGood = 0; string lastLog = null;
         Action<string> say = t => { lastLog = t; Log(t); };
-        HashSet<int> got = new HashSet<int>(); long nextLook = 0, nextCount = 0; string looked = "";
+        HashSet<int> got = new HashSet<int>(); long nextLook = 0, nextCount = 0, nextDrop = 0; string looked = "";
         while (!game.HasExited)
         {
             Thread.Sleep(50);
             if (toggle)
             {
                 toggle = false;
-                if (fisher != null) { fisher = null; note = null; Log("Stopped."); }
+                if (fisher != null) { fisher = null; note = null; Log("Stopped."); Switched(false, null); }
                 else if (!Settings.Everything && Settings.Items.Count == 0) note = "Choose at least one item from the list first.";
                 else if (!Focused(game.Id)) note = "Switch to Terraria and aim before you press F6.";
                 else
@@ -889,6 +909,7 @@ public class Engine
                     fisher.On += (what, id) => Happened(what, id);
                     lastGood = clock.ElapsedMilliseconds; note = null;
                     Log(Settings.Everything ? "Fishing for everything." : "Fishing for " + string.Join(", ", Settings.Items.Select(info.ItemName)) + ".");
+                    Switched(true, Settings.Everything ? "everything" : Settings.Items.Count == 1 ? info.ItemName(Settings.Items.First()) : Settings.Items.Count + " items");
                 }
             }
 
@@ -910,6 +931,14 @@ public class Engine
                 try { Looked(memory.InWorld ? memory.ReadBelongings() : null); }
                 catch (IOException) { }
                 catch (Exception e) { nextCount = long.MaxValue; Log("The Builds tab can't follow this version of the game. " + e.Message); } // fishing goes on
+            }
+
+            if (clock.ElapsedMilliseconds >= nextDrop)
+            {
+                nextDrop = clock.ElapsedMilliseconds + 300;
+                try { Dropped(memory.InWorld ? memory.ReadDrops() : null); }
+                catch (IOException) { }
+                catch (Exception e) { nextDrop = long.MaxValue; Log("Notifications can't see items on the ground in this version of the game. " + e.Message); }
             }
 
             Snapshot s;
@@ -934,7 +963,7 @@ public class Engine
             else if (act == Act.Stop)
             {
                 fisher = null; note = lastLog;
-                Log("Stopped.");
+                Log("Stopped."); Switched(false, lastLog);
                 Show(ViewOf(s, false));
                 Console.Beep(880, 250); Console.Beep(1175, 400);
             }

@@ -40,7 +40,7 @@ public class MainWindow
 
     public readonly Window Window;
     public readonly Pond Pond = new Pond();
-    readonly Engine engine; readonly Hub hub; readonly HotkeysTab hotkeys; readonly WikiTab wiki; readonly BossesTab bosses; readonly BiomesTab biomes; readonly MobsTab mobs; readonly PeopleTab people; readonly EventsTab events; readonly BuildsTab builds;
+    readonly Engine engine; readonly Hub hub; readonly HotkeysTab hotkeys; readonly WikiTab wiki; readonly BossesTab bosses; readonly BiomesTab biomes; readonly MobsTab mobs; readonly PeopleTab people; readonly EventsTab events; readonly BuildsTab builds; readonly Alerts alerts;
     readonly string savePath;
     readonly Stats stats = new Stats();
     readonly Dictionary<int, ItemView> items = new Dictionary<int, ItemView>();
@@ -118,9 +118,10 @@ public class MainWindow
 
         hub = new Hub { Window = Window, Stats = stats, Save = Save };
         string known; stats.Other.TryGetValue("game", out known); engine.KnownExe = known;
-        hotkeys = new HotkeysTab(hub, engine); wiki = new WikiTab(hub); bosses = new BossesTab(hub); biomes = new BiomesTab(hub); mobs = new MobsTab(hub); people = new PeopleTab(hub); events = new EventsTab(hub); builds = new BuildsTab(hub);
+        hotkeys = new HotkeysTab(hub, engine); wiki = new WikiTab(hub); bosses = new BossesTab(hub); biomes = new BiomesTab(hub); mobs = new MobsTab(hub); people = new PeopleTab(hub); events = new EventsTab(hub); builds = new BuildsTab(hub); alerts = new Alerts(hub, engine, builds);
         tabs = new[] { "FishingTab", "HotkeysTab", "WikiTab", "BossesTab", "BiomesTab", "MobsTab", "PeopleTab", "EventsTab", "BuildsTab" }.Select(n => Get<RadioButton>(n)).ToArray();
         pages = new[] { "FishingPage", "HotkeysPage", "WikiPage", "BossesPage", "BiomesPage", "MobsPage", "PersonsPage", "EventsPage", "BuildsPage" }.Select(n => Get<FrameworkElement>(n)).ToArray();
+        foreach (FrameworkElement p in pages) p.Margin = new Thickness(0, 0, 0, 38);
         for (int n = 0; n < tabs.Length; n++) { int at = n; tabs[n].Checked += delegate { ShowPage(at); }; }
         LabelTabs(); hub.Refreshed += LabelTabs; Window.SizeChanged += delegate { FitTabs(); };
         hub.Refreshed += delegate { Pictures p = hub.Pictures; System.Threading.ThreadPool.QueueUserWorkItem(delegate { Pond.Shoal = Shoal.Select(p.ItemSprite).Where(s => s != null).ToArray(); }); };
@@ -145,7 +146,9 @@ public class MainWindow
         engine.Log += t => Ui(() => AddActivity(t));
         engine.Changed += v => Ui(() => Render(v));
         engine.Items += l => Ui(() => SetItems(l));
-        engine.Happened += (what, id) => Ui(() => Happen(what, id));
+        engine.Happened += (what, id) => Ui(() => { Happen(what, id); alerts.Happen(what, id); });
+        engine.Switched += (on, what) => Ui(() => alerts.Switched(on, what));
+        engine.Dropped += d => Ui(() => alerts.Dropped(d));
         engine.Carrying += (carried, slot) => Ui(() => { hub.Carried = carried; hotkeys.Carry(carried, slot); wiki.Carry(); });
         engine.Looked += b => Ui(() => builds.Look(b));
 

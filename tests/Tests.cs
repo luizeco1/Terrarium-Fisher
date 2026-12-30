@@ -250,7 +250,7 @@ static partial class Tests
     {
         var faults = Faults(); string save = dir + "/tour" + part + ".save"; System.IO.File.Delete(save); var m = new MainWindow(new Engine(), save); var w = m.Window;
         w.WindowStartupLocation = System.Windows.WindowStartupLocation.Manual; w.Left = -4000; w.Top = 0; w.ShowInTaskbar = false; w.ShowActivated = false; w.Show();
-        if (part != "") { if (part == "builds") Follow(w, m, dir); else if (part == "closer") Closer(w, m, dir); else if (part == "life") Alive(w, m, dir); else Places(w, m, dir, part == "things"); w.Close(); NoFaults(faults); return; }
+        if (part != "") { if (part == "builds") Follow(w, m, dir); else if (part == "notes") Herald(w, m, dir); else if (part == "closer") Closer(w, m, dir); else if (part == "life") Alive(w, m, dir); else Places(w, m, dir, part == "things"); w.Close(); NoFaults(faults); return; }
         Pages(w, m, dir);
         System.Reflection.FieldInfo soon = typeof(Pond).GetField("nextJump", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance); var jumpers = (System.Collections.ICollection)typeof(Pond).GetField("jumpers", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(m.Pond);
         soon.SetValue(m.Pond, 0.0); Pump(560); Ok("a fish leaps in the pond", jumpers.Count > 0 && m.Pond.Shoal.Length == 16); Shot(w, dir + "/w6.png"); Pump(330); Shot(w, dir + "/w7.png"); soon.SetValue(m.Pond, 1e9); Pump(1900); Ok("and is gone again", jumpers.Count == 0); soon.SetValue(m.Pond, 3.0);
@@ -346,7 +346,7 @@ static partial class Tests
         Check("enemy bites are let go", s.Clicks == 1 && !s.Stopped && s.Log.Count(l => l.Contains("enemy")) == 4, s);
         s = new Sim { Hook = -586 }; s.Set.Enemies = true; s.Run(15000);
         Check("enemies are reeled in when asked, and not called a snapped line", s.Clicks >= 3 && s.Log.Contains("Reeled in an enemy.") && !s.Log.Any(l => l.Contains("snapped")), s);
-        Saved(); Choices(); Bar(); Loop(); Knowledge(); Lands(); Folk(); Paths();
+        Saved(); Choices(); Bar(); Loop(); Knowledge(); Lands(); Folk(); Paths(); Heralds();
         s = new Sim(555); s.Run(30000);
         Check("only-this-item: others let go, no bait used, no recast", s.Clicks == 1 && s.S.BaitLeft == 5 && !s.Stopped && s.Log.Count(l => l == "Let go: item100") >= 3, s);
         s.Hook = 555; s.Run(9000);

@@ -218,6 +218,8 @@ public class Builds
         return "For " + name + " you still need " + need + ". " + Where(g.Missing[0].Item);
     }
 
+    public string Place(Item i) { Recipe r = wiki.Main(i); return r == null ? "by hand" : wiki.At(r); }
+
     // The best way to get something, in a sentence.
     public string Where(Item i)
     {

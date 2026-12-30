@@ -2,7 +2,7 @@
 
 <img src="src/icon.png" width="96" alt="">
 
-A companion for Terraria. It fishes for you, puts your hotbar on any key you like, and has a wiki with guides to every boss, biome, mob, NPC and event. The wiki and guides work with the game closed.
+A companion for Terraria. It fishes for you, puts your hotbar on any key you like, follows your class build from the first day to Moon Lord, and has a wiki with guides to every boss, biome, mob, NPC and event. It can also tell you things inside the game. The wiki and guides work with the game closed.
 
 ![Fishing: a Reaver Shark is biting](docs/screenshot.png)
 
@@ -78,6 +78,34 @@ The Angler's page has everything he pays, with your chances at the 1st, 50th and
 
 From the Blood Moon to the Lunar Events, with weather, parties and holidays: how each one starts, what summons it, how it ends, who turns up and what's worth getting.
 
+## Builds
+
+![The Queen Bee step of the Melee build: what to make next and what to gather](docs/builds.png)
+
+Pick Melee, Ranged, Magic or Summoner and follow it through 13 steps, from the first day to after Moon Lord. In a world, the app sees what you have and says what to do next: what you can make right now, then what you're closest to, then where to find the rest.
+
+- It counts what you carry, wear and keep in your Piggy Bank and the other personal chests, and ticks it off by itself. Upgrades count too: Lightning Boots stand for Hermes Boots.
+- Chests in the world can't be read. Tick what's in them by hand.
+- It moves on when a boss is beaten. **Move on** at the bottom of the page does it by hand.
+- Gear your world doesn't have is left out, such as the other evil's before Hardmode, or Treasure Bag items in Classic.
+
+## Notifications
+
+<img src="docs/notifications.png" width="372" alt="Feral Claws dropped nearby, You can make Molten Helmet, Caught 4 Bass">
+
+Small notes on top of the game, so you don't have to switch windows. One appears when:
+
+- an item your build is missing drops nearby, with how far it is and which way
+- you get an item for your build, or have the materials to make one
+- you finish a step of your build
+- you catch something, or auto fishing starts or stops, with the reason when it stops by itself
+
+They only show while Terraria is in front, and clicks go through them.
+
+<img src="docs/notification-settings.png" width="500" alt="The notification settings">
+
+The gear in the bottom left corner turns them on or off and sets the corner of the screen, the sound and its volume. You can use your own `.mp3` or `.wav`. If nothing shows up in the game, turn on **Borderless Window** in Terraria's video settings.
+
 ## What it needs
 
 - Windows 10 or 11
@@ -94,7 +122,7 @@ Totals and choices are kept in `AutoFisher.save`, next to the app. On someone el
 
 ## How it works
 
-The app reads the bobber and your hotbar from the running game's memory and sends ordinary clicks and number keys. It has read-only access, so it can't change the game or your save. Pictures and item descriptions come from the installed game, and the moving pictures are drawn from them too. Nothing is sent over the internet; the wiki's link to terraria.wiki.gg opens in your browser.
+The app reads the bobber, your items, the items on the ground and the bosses you've beaten from the running game's memory, and sends ordinary clicks and number keys. It has read-only access, so it can't change the game or your save. Pictures and item descriptions come from the installed game, and the moving pictures are drawn from them too. Nothing is sent over the internet; the wiki's link to terraria.wiki.gg opens in your browser.
 
 Recipes, drops, shops, prices, fishing conditions, mobs, who likes whom, the Angler's rewards, the best modifiers and how each weapon moves were taken from the game itself. Whether an item needs Hardmode is worked out from those, and was checked against the community wiki. The guides and gear suggestions are written by hand, with the community wiki as a reference.
 
@@ -108,6 +136,8 @@ Recipes, drops, shops, prices, fishing conditions, mobs, who likes whom, the Ang
 | `src/Hotkeys.cs` | Hotkeys and switching slots |
 | `src/Wiki.cs` | Items, recipes, sources and the boss guide's data |
 | `src/Window.cs`, `src/*Tab.cs`, `src/Hub.cs`, `src/Window.xaml` | The window and its tabs |
+| `src/Builds.cs` | The builds: where you are, what's missing and what to do next |
+| `src/Notices.cs`, `src/Overlay.cs`, `src/Alerts.cs` | What the notifications say, the window and sound for them, and their settings |
 | `src/CraftTree.cs` | The crafting tree |
 | `src/Scenes.cs` | The pond |
 | `src/Stages.cs`, `src/BossStage.cs`, `src/WeaponStage.cs`, `src/Art.cs` | The other animated scenes, put together from the game's pictures |
@@ -116,6 +146,6 @@ Recipes, drops, shops, prices, fishing conditions, mobs, who likes whom, the Ang
 | `src/Life.cs`, `src/Leaf.cs` | The data behind mobs, NPCs and events, and the parts their pages are made of |
 | `src/Houses.cs` | The example houses, drawn and checked from the same plans |
 | `src/data.txt`, `src/weapons.bin` | Facts from the game and recordings of its weapons, made by `tools\extract.bat` |
-| `src/bosses.txt`, `src/biomes.txt`, `src/mobs.txt`, `src/npcs.txt`, `src/events.txt`, `src/places.txt`, `src/hardmode.txt` | The hand-written guides |
+| `src/bosses.txt`, `src/builds.txt`, `src/biomes.txt`, `src/mobs.txt`, `src/npcs.txt`, `src/events.txt`, `src/places.txt`, `src/hardmode.txt` | The hand-written guides |
 | `src/icon.py` | Draws the icon (needs Python with Pillow) |
 | `tests/` | A simulated fishing game, data checks and window checks |

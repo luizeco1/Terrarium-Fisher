@@ -422,6 +422,56 @@
       </Setter>
     </Style>
 
+    <Style TargetType="Slider">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Slider">
+            <Grid Height="24" Background="Transparent">
+              <Border Height="8" Background="{DynamicResource Inset}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="2"/>
+              <Track x:Name="PART_Track">
+                <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" Focusable="False"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Grid Background="Transparent"><Border Height="8" Background="{StaticResource Gold}" CornerRadius="2"/></Grid></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Focusable="False" Opacity="0"/></Track.IncreaseRepeatButton>
+                <Track.Thumb><Thumb Focusable="False"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Width="14" Height="20" Background="{StaticResource Text}" BorderBrush="{StaticResource Ink}" BorderThickness="2" CornerRadius="3"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+              </Track>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Foot" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="B" Background="Transparent" CornerRadius="3" Padding="8,4"><ContentPresenter/></Border>
+            <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource Raised}"/><Setter Property="Foreground" Value="{StaticResource Text}"/></Trigger></ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Corner" TargetType="RadioButton">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="B" Width="50" Height="27" Background="{StaticResource Raised}" BorderBrush="Transparent" BorderThickness="2" CornerRadius="2"/>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Gold}"/></Trigger>
+              <Trigger Property="IsChecked" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource Gold}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <Style x:Key="Shade" TargetType="StackPanel">
       <Setter Property="Effect"><Setter.Value><DropShadowEffect ShadowDepth="0" BlurRadius="7" Opacity="1" Color="#0E1533"/></Setter.Value></Setter>
     </Style>
@@ -793,6 +843,52 @@
         </ScrollViewer></Border>
       </Grid>
     </Grid>
+
+    <Border Height="38" VerticalAlignment="Bottom" Background="#141B38">
+      <Button x:Name="Gear" Style="{StaticResource Foot}" HorizontalAlignment="Left" Margin="8,0,0,0" AutomationProperties.Name="Settings">
+        <StackPanel Orientation="Horizontal"><Path Data="F0 M16.6,8.3 L18.9,8.5 L18.9,11.5 L16.6,11.7 L15.9,13.4 L17.3,15.2 L15.2,17.3 L13.4,15.9 L11.7,16.6 L11.5,18.9 L8.5,18.9 L8.3,16.6 L6.6,15.9 L4.8,17.3 L2.7,15.2 L4.1,13.4 L3.4,11.7 L1.1,11.5 L1.1,8.5 L3.4,8.3 L4.1,6.6 L2.7,4.8 L4.8,2.7 L6.6,4.1 L8.3,3.4 L8.5,1.1 L11.5,1.1 L11.7,3.4 L13.4,4.1 L15.2,2.7 L17.3,4.8 L15.9,6.6 Z M13,10 A3,3 0 1 0 7,10 A3,3 0 1 0 13,10 Z" Fill="{StaticResource Gold}" Width="20" Height="20" VerticalAlignment="Center"/><TextBlock Text="Settings" FontSize="13" Margin="8,0,0,0" VerticalAlignment="Center"/></StackPanel>
+      </Button>
+    </Border>
+
+    <Border x:Name="SettingsAway" Background="#66101733" Margin="0,44,0,38" Visibility="Collapsed"/>
+    <Border x:Name="SettingsPanel" Width="500" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12,0,0,46" Padding="20,16,20,18" Background="#1A2348" BorderBrush="{StaticResource Line}" BorderThickness="2" CornerRadius="6" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+      <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
+      <StackPanel>
+        <TextBlock Text="Notifications" Style="{StaticResource Heading}" Margin="0,0,0,14"/>
+        <CheckBox x:Name="NotesOn" Content="Show notifications in the game" HorizontalAlignment="Left"/>
+        <StackPanel x:Name="NotesMore">
+          <DockPanel Margin="0,16,0,0">
+            <Border DockPanel.Dock="Right" Width="128" Height="76" Background="{StaticResource Inset}" BorderBrush="{StaticResource Line}" BorderThickness="2" CornerRadius="3">
+              <Grid Margin="3">
+                <RadioButton x:Name="Corner0" Style="{StaticResource Corner}" GroupName="Corner" HorizontalAlignment="Left" VerticalAlignment="Top" AutomationProperties.Name="Top left" ToolTip="Top left"/>
+                <RadioButton x:Name="Corner1" Style="{StaticResource Corner}" GroupName="Corner" HorizontalAlignment="Right" VerticalAlignment="Top" AutomationProperties.Name="Top right" ToolTip="Top right"/>
+                <RadioButton x:Name="Corner2" Style="{StaticResource Corner}" GroupName="Corner" HorizontalAlignment="Left" VerticalAlignment="Bottom" AutomationProperties.Name="Bottom left" ToolTip="Bottom left"/>
+                <RadioButton x:Name="Corner3" Style="{StaticResource Corner}" GroupName="Corner" HorizontalAlignment="Right" VerticalAlignment="Bottom" AutomationProperties.Name="Bottom right" ToolTip="Bottom right"/>
+              </Grid>
+            </Border>
+            <StackPanel VerticalAlignment="Center"><TextBlock Text="Where they appear"/><TextBlock Text="Click a corner of the screen" FontSize="12" Foreground="{StaticResource Muted}"/></StackPanel>
+          </DockPanel>
+          <CheckBox x:Name="NotesSound" Content="Play a sound" HorizontalAlignment="Left" Margin="0,16,0,0"/>
+          <StackPanel x:Name="SoundMore">
+          <DockPanel Margin="0,14,0,0">
+            <TextBlock x:Name="VolumeText" DockPanel.Dock="Right" Width="48" TextAlignment="Right" VerticalAlignment="Center"/>
+            <TextBlock Text="Volume" Width="84" VerticalAlignment="Center"/>
+            <Slider x:Name="SoundVolume" Maximum="100" SmallChange="5" LargeChange="10" TickFrequency="5" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" AutomationProperties.Name="Notification volume"/>
+          </DockPanel>
+          <DockPanel Margin="0,14,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+              <Button x:Name="SoundReset" Style="{StaticResource Link}" Content="Use the default" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <Button x:Name="SoundPick" Style="{StaticResource Quiet}" Content="Choose file" FontSize="13" Margin="0,0,6,0"/>
+              <Button x:Name="SoundPlay" Style="{StaticResource Quiet}" Content="Listen" FontSize="13"/>
+            </StackPanel>
+            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0"><TextBlock Text="Sound"/><TextBlock x:Name="SoundName" FontSize="12" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/></StackPanel>
+          </DockPanel>
+          </StackPanel>
+          <Button x:Name="NotesTest" Style="{StaticResource Quiet}" Content="Show a test notification" HorizontalAlignment="Left" Margin="-2,18,0,0"/>
+        </StackPanel>
+        <TextBlock Margin="0,14,0,0" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Text="Nothing shows up in the game? In Terraria's video settings, turn on Borderless Window."/>
+      </StackPanel>
+    </Border>
 
     <!-- ============ Title bar ============ -->
     <DockPanel Height="44" VerticalAlignment="Top" Background="#A60E1533" LastChildFill="False">
